@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creamy Cloud - Kitchen Queue</title>
+  <style>
+    :root {
+      --primary: #f59e0b;       /* Rich Mango Gold */
+      --primary-dark: #d97706;
+      --primary-soft: #fef3c7;
+      --accent: #e11d48;        /* Berry Rose */
+      --accent-dark: #be123c;
+      --bg-main: #fffbeb;       /* Warm Cream */
+      --surface: #ffffff;
+      --text-dark: #1e1b18;
+      --text-muted: #6b7280;
+      --border: #fde68a;
+      --success: #16a34a;
+      --success-dark: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- TOP HEADER (Matching Table UI) --- */
+    .top-bar {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      padding: 12px 20px;
+      border-bottom: 3px solid var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      background: var(--surface);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .shop-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e1b18;
+      letter-spacing: -0.3px;
+    }
+
+    .shop-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #451a03;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .queue-pill {
+      background: #1e1b18;
+      color: #fbbf24;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    /* --- MAIN QUEUE AREA --- */
+    .main-area {
+      flex: 1;
+      background: var(--surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .order-card {
+      background: #fffbeb;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.12);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    /* Highlight the front-of-line order (FIFO #1) */
+    .order-card.next-up {
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.16);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .pos-badge {
+      background: var(--primary);
+      color: #1e1b18;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .order-card.next-up .pos-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .time-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .parent-line {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .order-card.next-up .parent-line {
+      background: #fffbeb;
+    }
+
+    .addon-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: #fff1f2;
+      border-left: 3px solid var(--accent);
+      margin-left: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .note-box {
+      background: #fef3c7;
+      border: 1.5px solid var(--primary);
+      color: #78350f;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .complete-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .complete-btn:hover:not(:disabled) {
+      background: var(--success-dark);
+    }
+
+    .complete-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .complete-btn:disabled {
+      background: #d1d5db;
+      color: #6b7280;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      background: #fffbeb;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 48px 20px;
+      text-align: center;
+      color: #92400e;
+      font-size: 16px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div class="brand-left">
+      <div class="logo-badge">CC</div>
+      <div>
+        <h1 class="shop-title">Creamy Cloud Kitchen</h1>
+        <div class="shop-sub">Live Order Queue &amp; Preparation</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="queue-pill">In Queue: <span id="queueCount">0</span></div>
+    </div>
+  </header>
+
+  <!-- MAIN QUEUE -->
+  <main class="main-area">
+    <div class="queue-grid" id="queueGrid"></div>
+    <div class="empty-state" id="emptyState">No orders in queue. Waiting for counter orders.</div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const ordersRef = ref(db, "orders");
+
+    const queueGrid = document.getElementById("queueGrid");
+    const emptyState = document.getElementById("emptyState");
+    const queueCountEl = document.getElementById("queueCount");
+
+    onValue(ordersRef, (snapshot) => {
+      const data = snapshot.val();
+      queueGrid.innerHTML = "";
+
+      if (!data) {
+        queueCountEl.textContent = "0";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      // Sort strictly oldest-first so orders move through the queue in arrival order
+      const queueList = Object.entries(data)
+        .map(([id, value]) => ({ id, ...value }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      queueCountEl.textContent = String(queueList.length);
+
+      queueList.forEach((order, index) => {
+        const queuePosition = index + 1;
+        const isFrontOfQueue = index === 0;
+
+        const card = document.createElement("div");
+        card.className = "order-card" + (isFrontOfQueue ? " next-up" : "");
+
+        const itemsHtml = (order.items || [])
+          .map((line) => {
+            const trimmed = String(line).trim();
+            const isAddon = trimmed.startsWith("->");
+            return `<li class="${isAddon ? "addon-line" : "parent-line"}">${trimmed}</li>`;
+          })
+          .join("");
+
+        const noteHtml = order.note
+          ? `<div class="note-box">Note: ${order.note}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="pos-badge">${isFrontOfQueue ? "QUEUE #1 (NEXT)" : `QUEUE #${queuePosition}`}</span>
+              <span class="time-label">${order.timeLabel || ""}</span>
+            </div>
+            <ul class="item-list" style="margin-top: 12px;">${itemsHtml}</ul>
+            ${noteHtml ? `<div style="margin-top: 12px;">${noteHtml}</div>` : ""}
+          </div>
+        `;
+
+        const completeBtn = document.createElement("button");
+        completeBtn.className = "complete-btn";
+        completeBtn.textContent = isFrontOfQueue ? "COMPLETE ORDER" : `WAITING (#${queuePosition})`;
+        completeBtn.disabled = !isFrontOfQueue;
+
+        completeBtn.onclick = async () => {
+          if (!isFrontOfQueue) return;
+          completeBtn.disabled = true;
+          completeBtn.textContent = "COMPLETING...";
+          try {
+            await remove(ref(db, `orders/${order.id}`));
+          } catch (err) {
+            console.error(err);
+            completeBtn.disabled = false;
+            completeBtn.textContent = "COMPLETE ORDER";
+          }
+        };
+
+        card.appendChild(completeBtn);
+        queueGrid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
